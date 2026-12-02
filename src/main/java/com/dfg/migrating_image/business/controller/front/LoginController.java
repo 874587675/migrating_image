@@ -4,8 +4,6 @@ import com.dfg.migrating_image.business.service.UserService;
 import com.dfg.migrating_image.common.web.R;
 import com.dfg.migrating_image.framework.security.param.LoginBody;
 import com.dfg.migrating_image.framework.security.param.LoginVO;
-import com.dfg.migrating_image.framework.security.param.WxLoginByCodeBody;
-import com.dfg.migrating_image.framework.security.param.WxLoginByPhoneBody;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
@@ -35,18 +33,6 @@ public class LoginController {
     @PostMapping(value = "/front/exitUser", produces = "application/json", consumes = "application/json")
     public R<String> exitUser() {
         return R.ok(userService.exitUser());
-    }
-
-    @ApiOperation(value = "前台用户微信手机号快捷登录", produces = "application/json", consumes = "application/json")
-    @PostMapping(value = "/wxLoginByPhone", produces = "application/json", consumes = "application/json")
-    public R<LoginVO> wxLoginByPhone(@Validated @RequestBody WxLoginByPhoneBody wxLoginBody, HttpServletRequest httpServletRequest) {
-        return R.ok(userService.wxMiniLoginByPhone(wxLoginBody, httpServletRequest));
-    }
-
-    @ApiOperation(value = "前台用户微信一键快捷登录", produces = "application/json", consumes = "application/json")
-    @PostMapping(value = "/wxLoginByQuick", produces = "application/json", consumes = "application/json")
-    public R<LoginVO> wxLoginByQuick(@Validated @RequestBody WxLoginByCodeBody wxLoginBody, HttpServletRequest httpServletRequest) {
-        return R.ok(userService.wxLoginByQuick(wxLoginBody, httpServletRequest));
     }
 
     @ApiOperation(value = "刷新令牌", produces = "application/json", consumes = "application/json")

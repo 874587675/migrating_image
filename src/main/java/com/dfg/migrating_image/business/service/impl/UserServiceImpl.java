@@ -1,8 +1,6 @@
 package com.dfg.migrating_image.business.service.impl;
 
-import cn.binarywang.wx.miniapp.api.WxMaService;
-import cn.binarywang.wx.miniapp.bean.WxMaJscode2SessionResult;
-import cn.binarywang.wx.miniapp.bean.WxMaPhoneNumberInfo;
+
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -22,15 +20,15 @@ import com.dfg.migrating_image.business.service.UserService;
 import com.dfg.migrating_image.common.constant.CacheConstants;
 import com.dfg.migrating_image.common.constant.CommonConstants;
 import com.dfg.migrating_image.common.constant.StatusEnum;
-import com.dfg.migrating_image.common.exception.ServiceException;
-import com.dfg.migrating_image.common.exception.ServiceExceptionEnum;
 import com.dfg.migrating_image.common.exception.token.TokenException;
 import com.dfg.migrating_image.common.exception.token.TokenExceptionEnum;
 import com.dfg.migrating_image.framework.redis.RedisCache;
 import com.dfg.migrating_image.framework.security.constant.LoginRoleEnum;
 import com.dfg.migrating_image.framework.security.constant.TokenTypeEnum;
 import com.dfg.migrating_image.framework.security.core.AuthenticationContextHolder;
-import com.dfg.migrating_image.framework.security.param.*;
+import com.dfg.migrating_image.framework.security.param.LoginBody;
+import com.dfg.migrating_image.framework.security.param.LoginUser;
+import com.dfg.migrating_image.framework.security.param.LoginVO;
 import com.dfg.migrating_image.framework.security.service.login.FrontendUserDetailsService;
 import com.dfg.migrating_image.framework.security.service.token.TokenService;
 import io.jsonwebtoken.Claims;
@@ -75,9 +73,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Resource
     private BCryptPasswordEncoder bCryptPasswordEncoder;
-
-    @Resource
-    private WxMaService wxMaService;
 
     @Resource
     private FrontendUserDetailsService detailsService;
@@ -206,36 +201,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return "退出登录";
     }
 
-    /**
-     * 微信小程序登录
-     *
-     * @param wxLoginBody 微信登录参数
-     * @return 微信登录成功返回token
-     */
-    @Override
-    public LoginVO wxMiniLoginByPhone(WxLoginByPhoneBody wxLoginBody, HttpServletRequest httpServletRequest) {
-        String code = wxLoginBody.getCode();
-        String phoneCode = wxLoginBody.getPhoneCode();
-        LoginVO loginVO = null;
-        try {
-            String appid = wxMaService.getWxMaConfig().getAppid();
-            WxMaPhoneNumberInfo phoneInfo = detailsService.getPhoneNumber(appid, phoneCode);
-            String phoneNumber = phoneInfo.getPhoneNumber();
-
-            WxMaJscode2SessionResult sessionInfo = detailsService.getSessionInfo(code);
-            String openid = sessionInfo.getOpenid();
-            String remoteAddr = httpServletRequest.getRemoteAddr();
-            User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getOpenId, openid));
-            if (ObjectUtil.isEmpty(user)) {
-                loginVO = constructUserVO(openid, phoneNumber, remoteAddr);
-            } else {
-                loginVO = getLoginVO(phoneNumber, remoteAddr, user);
-            }
-        } catch (ServiceException e) {
-            throw ServiceExceptionEnum.GET_PHONE_ERROR.toException();
-        }
-        return loginVO;
-    }
 
     private LoginVO constructUserVO(String openid, String phoneNumber, String remoteAddr) {
         User user = User.builder()
@@ -308,33 +273,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             log.error("刷新token失败", e);
             throw TokenExceptionEnum.TOKEN_INVALID.toException();
         }
-    }
-
-    /**
-     * 微信一键快捷登录
-     *
-     * @param wxLoginBody        微信登录参数
-     * @param httpServletRequest 请求头
-     * @return LoginVO
-     */
-    @Override
-    public LoginVO wxLoginByQuick(WxLoginByCodeBody wxLoginBody, HttpServletRequest httpServletRequest) {
-        String code = wxLoginBody.getCode();
-        LoginVO loginVO;
-        try {
-            WxMaJscode2SessionResult sessionInfo = detailsService.getSessionInfo(code);
-            String openid = sessionInfo.getOpenid();
-            String remoteAddr = httpServletRequest.getRemoteAddr();
-            User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getOpenId, openid));
-            if (ObjectUtil.isEmpty(user)) {
-                loginVO = constructUserVO(openid, null, remoteAddr);
-            } else {
-                loginVO = getLoginVO(null, remoteAddr, user);
-            }
-        } catch (ServiceException e) {
-            throw ServiceExceptionEnum.GET_PHONE_ERROR.toException();
-        }
-        return loginVO;
     }
 
 

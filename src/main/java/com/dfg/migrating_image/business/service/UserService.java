@@ -11,8 +11,6 @@ import com.dfg.migrating_image.business.param.update.UserUpdateParam;
 import com.dfg.migrating_image.business.param.vo.UserVO;
 import com.dfg.migrating_image.framework.security.param.LoginBody;
 import com.dfg.migrating_image.framework.security.param.LoginVO;
-import com.dfg.migrating_image.framework.security.param.WxLoginByCodeBody;
-import com.dfg.migrating_image.framework.security.param.WxLoginByPhoneBody;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -66,27 +64,12 @@ public interface UserService extends IService<User> {
     String exitUser();
 
     /**
-     * 微信手机号快捷登录
-     *
-     * @param wxLoginBody 微信登录参数
-     * @return LoginVO
-     */
-    LoginVO wxMiniLoginByPhone(WxLoginByPhoneBody wxLoginBody, HttpServletRequest httpServletRequest);
-
-    /**
      * 刷新令牌
      *
      * @param httpServletRequest 请求
      */
     String refresh(HttpServletRequest httpServletRequest);
 
-    /**
-     * 微信一键快捷登录
-     *
-     * @param wxLoginBody 微信登录参数
-     * @return LoginVO
-     */
-    LoginVO wxLoginByQuick(WxLoginByCodeBody wxLoginBody, HttpServletRequest httpServletRequest);
 
     /**
      * 后台用户查询前台用户信息详情
